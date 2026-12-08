@@ -1,0 +1,29 @@
+name: Daily GitHub Activity Update
+
+on:
+  schedule:
+    # यह रोज़ भारतीय समयानुसार (IST) सुबह 10:00 बजे चलेगा (UTC 04:30)
+    - cron: '30 4 * * *'
+  workflow_dispatch: # इससे आप जब चाहें मैन्युअली 'Run workflow' बटन दबाकर भी टेस्ट कर सकते हैं
+
+permissions:
+  contents: write
+
+jobs:
+  update-log:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Update daily log file
+        run: |
+          echo "Last updated on: $(TZ='Asia/Kolkata' date '+%Y-%m-%d %H:%M:%S IST')" >> activity_log.txt
+
+      - name: Commit and Push changes
+        run: |
+          git config --local user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git config --local user.name "github-actions[bot]"
+          git add activity_log.txt
+          git commit -m "Daily update: $(TZ='Asia/Kolkata' date '+%Y-%m-%d')"
+          git push
